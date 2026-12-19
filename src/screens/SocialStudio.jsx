@@ -4,6 +4,7 @@ import { TikTokProfileCard, VideoCard, SocialPostCard, CaptionBuilder, ShotListB
 import { generateIdeas, buildCaption, buildShotList, buildStory } from '../lib/social.js'
 import { TIKTOK, TONES, consentAllows, CONSENT_LABEL } from '../data/seed.js'
 import { uid } from '../lib/store.js'
+import { voice, FLOURISHES } from '../lib/voice.js'
 
 const TABS = ['Profile', 'Ideas', 'Captions', 'Stories', 'Shots', 'Library', 'Roadmap']
 
@@ -11,7 +12,9 @@ export default function SocialStudio({ state, update, go, toast }) {
   const [tab, setTab] = React.useState('Profile')
   return (
     <div>
-      <Header sub="Social studio" title="Social studio" right={<a className="eyebrow" style={{ color: 'var(--accent)' }} href={TIKTOK.url} target="_blank" rel="noreferrer">{TIKTOK.handle}</a>} />
+      <Header sub="Social studio" title="Social studio" right={TIKTOK.url
+        ? <a className="eyebrow" style={{ color: 'var(--accent)' }} href={TIKTOK.url} target="_blank" rel="noreferrer">{TIKTOK.handle}</a>
+        : <span className="eyebrow" style={{ color: 'var(--ink-faint)' }} title="Add Jean's TikTok">{TIKTOK.handle}</span>} />
       <div className="px-5">
         <div className="flex gap-2 overflow-x-auto no-bar pb-1 -mx-1 px-1">
           {TABS.map((t) => <button key={t} className="chip py-2.5 shrink-0" data-on={tab === t} onClick={() => setTab(t)}>{t}</button>)}
@@ -40,7 +43,7 @@ function ProfileTab({ state, go, toast }) {
       <div>
         <div className="eyebrow mb-2">Watch Jean work · mock feed</div>
         <div className="flex gap-3 overflow-x-auto no-bar pb-2">
-          {clips.map((t, i) => <VideoCard key={t} title={t} views={`${(i + 3) * 1.4}k`} tag={`0${i + 1}`} />)}
+          {clips.map((t, i) => <VideoCard key={t} title={t} views={`${((i + 3) * 1.4).toFixed(1)}k`} tag={`0${i + 1}`} />)}
         </div>
       </div>
       <div className="card p-4">
@@ -79,8 +82,13 @@ function IdeasTab({ state, update, toast, go }) {
     update((s) => ({ ...s, contentIdeas: [{ ...idea }, ...s.contentIdeas] }))
     toast?.('Saved to library')
   }
+  const v = voice(state.settings?.jeanMode)
   return (
     <>
+      <div className="flex items-center justify-between">
+        <div className="eyebrow">{v.contentIdeas}</div>
+        <span className="text-[11px]" style={{ color: 'var(--ink-faint)' }}>{FLOURISHES.perfectLighting}</span>
+      </div>
       <div className="card p-4 space-y-3">
         <Picker label="Space" value={cfg.space} opts={['living room', 'garage', 'driveway', 'apartment gym', 'office', 'park']} on={(v) => set('space', v)} />
         <Picker label="Equipment" value={cfg.equip} opts={['one dumbbell', 'bands', 'kettlebell', 'bodyweight', 'a bench']} on={(v) => set('equip', v)} />
@@ -90,6 +98,11 @@ function IdeasTab({ state, update, toast, go }) {
           <div className="flex flex-wrap gap-2">
             {TONES.map((t) => <button key={t} className="chip py-2" data-on={cfg.tone === t} onClick={() => set('tone', t)}>{t}</button>)}
           </div>
+          {cfg.tone === 'real talk' && (
+            <p className="text-[11px] mt-2" style={{ color: 'var(--ink-faint)' }}>
+              News-aware, grounded posts about real life — stress, aging, discipline, burnout, taking care of yourself in a chaotic world. Never political.
+            </p>
+          )}
         </div>
         <button className="btn btn-primary w-full" onClick={gen}>⚡ Generate ideas</button>
       </div>
@@ -99,7 +112,7 @@ function IdeasTab({ state, update, toast, go }) {
             <div key={idea.id} className="card p-4">
               <span className="eyebrow" style={{ color: 'var(--accent)' }}>{idea.tone}</span>
               <h3 className="display text-[16px] mt-1 leading-tight">{idea.title}</h3>
-              <p className="text-[13px] mt-1" style={{ color: 'var(--ink-dim)' }}>Hook: {idea.hook}</p>
+              {idea.hook && idea.hook !== idea.title && <p className="text-[13px] mt-1" style={{ color: 'var(--ink-dim)' }}>Hook: {idea.hook}</p>}
               <button className="btn btn-ghost w-full mt-3 text-[12px]" onClick={() => save(idea)}>+ Save to library</button>
             </div>
           ))}

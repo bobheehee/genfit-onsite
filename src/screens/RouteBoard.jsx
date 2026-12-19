@@ -3,7 +3,7 @@ import { Header } from '../components/ui.jsx'
 import { ConsentBadge } from '../components/social.jsx'
 import { fmtTime, isToday } from '../lib/store.js'
 
-export default function RouteBoard({ state, go }) {
+export default function RouteBoard({ state, go, nudge }) {
   const [day, setDay] = React.useState(0) // 0 today, 1 tomorrow
   const stops = state.clients
     .filter((c) => {
@@ -62,6 +62,10 @@ export default function RouteBoard({ state, go }) {
                       </div>
                       {i < stops.length - 1 && <div className="eyebrow mt-3">~15 min drive buffer to next</div>}
                     </button>
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      <button className="btn btn-primary btn-sm" onClick={() => go('session', { id: c.id })}>Start session</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => nudge({ clientId: c.id, kind: 'onMyWay' })}>Text “on my way”</button>
+                    </div>
                   </div>
                 )
               })}

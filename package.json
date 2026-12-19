@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "GenFit OnSite - field operating system for an in-home personal trainer",
+  "description": "GenFit OnSite - in-home personal training app for Jean (train where life actually happens)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -18,6 +18,7 @@
     "autoprefixer": "10.4.20",
     "postcss": "8.4.49",
     "tailwindcss": "3.4.17",
-    "vite": "5.4.11"
+    "vite": "5.4.11",
+    "vite-plugin-pwa": "^1.3.0"
   }
 }

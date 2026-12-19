@@ -27,7 +27,7 @@ export function Header({ title, sub, right, onBack }) {
             </button>
           )}
           {sub && <div className="eyebrow mb-1">{sub}</div>}
-          <h1 className="display text-[28px] leading-none truncate" style={{ color: 'var(--ink)' }}>{title}</h1>
+          <h1 className="display text-[32px] leading-none truncate" style={{ color: 'var(--ink)' }}>{title}</h1>
         </div>
         {right}
       </div>
@@ -35,34 +35,156 @@ export function Header({ title, sub, right, onBack }) {
   )
 }
 
-// ---------- Bottom nav ----------
+// ---------- Icons (inline, no icon font) ----------
+const ICON_PATHS = {
+  bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />,
+  people: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
+  play: <path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor" />,
+  video: <><path d="m23 7-7 5 7 5V7z" /><rect x="1" y="5" width="15" height="14" rx="2" /></>,
+  smile: <><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01M15 9h.01" /></>,
+  chat: <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />,
+  dial: <><circle cx="12" cy="12" r="10" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /><circle cx="12" cy="12" r="2.5" fill="currentColor" /></>,
+  ear: <><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" /><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" /></>,
+  trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></>,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /></>,
+  chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></>,
+  route: <><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></>,
+}
+export function Icon({ name, size = 20, stroke = 2 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICON_PATHS[name]}
+    </svg>
+  )
+}
+
+// ---------- Bottom nav: Run sits raised in the middle ----------
 const NAV = [
-  { id: 'dashboard', label: 'Floor', icon: '◧' },
-  { id: 'route', label: 'Route', icon: '⤳' },
-  { id: 'session', label: 'Run', icon: '▶' },
-  { id: 'social', label: 'Social', icon: '✦' },
-  { id: 'settings', label: 'You', icon: '◍' },
+  { id: 'dashboard', label: 'Today', icon: 'bolt' },
+  { id: 'people', label: 'People', icon: 'people' },
+  { id: 'session', label: 'Run', icon: 'play', big: true },
+  { id: 'social', label: 'Post', icon: 'video' },
+  { id: 'settings', label: 'Jean', icon: 'smile' },
 ]
 export function MobileNav({ route, go }) {
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full z-30"
-      style={{ maxWidth: 'var(--shell-max)' }}>
-      <div className="mx-3 mb-3 grid grid-cols-5 rounded-2xl overflow-hidden"
-        style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+      style={{ maxWidth: 'var(--shell-max)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className="mx-3 mb-3 grid grid-cols-5 items-end rounded-[22px]"
+        style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', boxShadow: '0 12px 30px -10px rgba(0,0,0,0.6)' }}>
         {NAV.map((n) => {
           const on = route === n.id
+          if (n.big) {
+            return (
+              <button key={n.id} onClick={() => go(n.id)} aria-label={n.label}
+                className="flex flex-col items-center gap-1 pb-2.5 press">
+                <span className="w-[54px] h-[54px] -mt-5 rounded-full grid place-items-center"
+                  style={{ background: 'var(--accent)', color: 'var(--accent-ink)', border: '4px solid var(--bg)', boxShadow: on ? '0 0 0 2px var(--hot)' : 'none' }}>
+                  <Icon name={n.icon} size={22} />
+                </span>
+                <span className="text-[10px] font-bold tracking-wide" style={{ color: on ? 'var(--accent)' : 'var(--ink-faint)' }}>{n.label}</span>
+              </button>
+            )
+          }
           return (
             <button key={n.id} onClick={() => go(n.id)}
               className="py-3 flex flex-col items-center gap-1 transition-colors"
               style={{ color: on ? 'var(--accent)' : 'var(--ink-faint)' }}>
-              <span className="text-[17px] leading-none">{n.icon}</span>
-              <span className="text-[10px] font-semibold tracking-wide">{n.label}</span>
+              <Icon name={n.icon} size={19} />
+              <span className="text-[10px] font-bold tracking-wide">{n.label}</span>
             </button>
           )
         })}
       </div>
     </nav>
   )
+}
+
+// ---------- Sticker: tilted label that interrupts the layout ----------
+export function Sticker({ children, tone, tilt, className = '', style }) {
+  return <span className={`sticker ${className}`} data-tone={tone} data-tilt={tilt} style={style}>{children}</span>
+}
+
+// ---------- Marquee tape ----------
+export function Marquee({ items, tone = 'volt', speed = 24, className = '', style }) {
+  const colors = tone === 'hot'
+    ? { background: 'var(--hot)', color: 'var(--hot-ink)' }
+    : tone === 'ink'
+      ? { background: 'var(--ink)', color: 'var(--bg)' }
+      : { background: 'var(--accent)', color: 'var(--accent-ink)' }
+  const track = (hidden) => (
+    <div aria-hidden={hidden || undefined}>
+      {items.map((t, i) => (
+        <span key={i} className="display text-[15px] px-3 py-2 flex items-center gap-3">
+          {t}<span aria-hidden="true">✦</span>
+        </span>
+      ))}
+    </div>
+  )
+  return (
+    <div className={`marquee ${className}`} style={{ ...colors, '--marquee-dur': `${speed}s`, ...style }}>
+      {track(false)}{track(true)}
+    </div>
+  )
+}
+
+// ---------- Bottom sheet ----------
+export function Sheet({ open, onClose, eyebrow, title, children }) {
+  React.useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') onClose?.() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" />
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="min-w-0">
+            {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
+            {title && <div className="display text-[24px] leading-none">{title}</div>}
+          </div>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full grid place-items-center shrink-0 text-[16px]"
+            style={{ background: 'var(--surface-2)', color: 'var(--ink-dim)' }}>✕</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+// ---------- Confetti: fire() throws a burst, then cleans itself up ----------
+const CONFETTI_COLORS = ['var(--accent)', 'var(--hot)', 'var(--ink)', 'var(--yellow)']
+export function useConfetti() {
+  const [burst, setBurst] = React.useState(null)
+  const fire = React.useCallback(() => {
+    const pieces = Array.from({ length: 34 }, (_, i) => {
+      const angle = Math.random() * Math.PI * 2
+      const dist = 90 + Math.random() * 190
+      return {
+        id: i,
+        dx: `${Math.cos(angle) * dist}px`,
+        dy: `${Math.sin(angle) * dist - 60}px`,
+        rot: `${(Math.random() - 0.5) * 900}deg`,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        delay: `${Math.random() * 0.08}s`,
+      }
+    })
+    const key = Date.now()
+    setBurst({ key, pieces })
+    setTimeout(() => setBurst((b) => (b && b.key === key ? null : b)), 1400)
+  }, [])
+  const node = burst ? (
+    <div className="confetti" key={burst.key} aria-hidden="true">
+      {burst.pieces.map((p) => (
+        <i key={p.id} style={{ background: p.color, '--dx': p.dx, '--dy': p.dy, '--rot': p.rot, animationDelay: p.delay }} />
+      ))}
+    </div>
+  ) : null
+  return [node, fire]
 }
 
 // ---------- Status ----------
@@ -112,11 +234,14 @@ export function ClientCard({ client, location, onClick, compact }) {
             style={{ background: 'rgba(255,92,92,0.12)', color: 'var(--red)' }}>UNPAID</span>
         )}
       </div>
+      {client.clientRead && (
+        <div className="scribble mt-2" style={{ fontSize: 17 }}>“{client.clientRead}”</div>
+      )}
       {!compact && (
         <div className="grid grid-cols-3 gap-2 mt-3">
-          <Mini label="Credits" v={`${client.credits}`} />
+          <Mini label="Credits" v={`${client.credits}`} danger={client.credits <= 2} />
           <Mini label="Space" v={client.locationType.split(' ')[0]} />
-          <Mini label="Check-in" v={client.checkin === 'current' ? 'OK' : 'Missed'}
+          <Mini label="Check-in" v={client.checkin === 'current' ? 'OK' : 'Quiet'}
             danger={client.checkin !== 'current'} />
         </div>
       )}
@@ -258,7 +383,7 @@ export function ProgressChart({ points, unit = '', label }) {
             <div key={p.id || i} className="flex-1 flex flex-col items-center gap-1">
               <span className="stat-num text-[11px]" style={{ color: top ? 'var(--accent)' : 'var(--ink-faint)' }}>{p.value}</span>
               <div className="w-full rounded-t-md transition-all"
-                style={{ height: `${h}%`, background: top ? 'var(--accent)' : 'var(--surface-3)' }} />
+                style={{ height: Math.round(h * 0.86), background: top ? 'var(--accent)' : 'var(--surface-3)' }} />
             </div>
           )
         })}
@@ -296,9 +421,11 @@ export function useToast() {
     setTimeout(() => setMsg(null), 2200)
   }, [])
   const node = msg ? (
-    <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 px-4 py-3 rounded-xl animate-in"
-      style={{ background: 'var(--accent)', color: 'var(--accent-ink)', maxWidth: 'calc(var(--shell-max) - 40px)' }}>
-      <span className="font-bold text-[13px]">{msg}</span>
+    <div className="fixed inset-x-0 bottom-28 z-[70] flex justify-center px-5 pointer-events-none" role="status">
+      <div className="px-4 py-3 rounded-xl pop"
+        style={{ background: 'var(--ink)', color: 'var(--bg)', maxWidth: 'calc(var(--shell-max) - 40px)', boxShadow: '3px 3px 0 0 var(--hot)' }}>
+        <span className="font-bold text-[13px]">{msg}</span>
+      </div>
     </div>
   ) : null
   return [node, show]
