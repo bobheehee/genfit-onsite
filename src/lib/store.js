@@ -1,11 +1,22 @@
 import { useState, useEffect, useCallback } from 'react'
 import { seed } from '../data/seed.js'
 
-const KEY = 'genfit_onsite_v1'
+// The live site stores under KEY. Preview builds of this branch used the
+// legacy key, so fall back to it rather than strand anyone's data.
+const KEY = 'genfit_onsite_v2'
+const LEGACY_KEYS = ['genfit_onsite_v1']
+
+function readRaw() {
+  for (const k of [KEY, ...LEGACY_KEYS]) {
+    const raw = localStorage.getItem(k)
+    if (raw) return raw
+  }
+  return null
+}
 
 export function loadState() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = readRaw()
     if (!raw) return seed()
     const parsed = JSON.parse(raw)
     return { ...seed(), ...parsed } // merge so new presets always present

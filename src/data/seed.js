@@ -7,8 +7,8 @@ export const TRAINER = {
   brand: 'GenFit OnSite',
   tagline: 'Training where life actually happens.',
   positioning: 'In-home personal training for real lives, real homes, real schedules, and real progress.',
-  phone: '(555) 014-7782', // placeholder — replace with Jean's real number
-  email: "Add Jean's email", // placeholder — replace with Jean's real email
+  phone: '(214) 886-1459',
+  email: 'Add Jean’s email', // placeholder — replace with Jean's real email
   service_area: 'East Metro + 20 mi',
 }
 
