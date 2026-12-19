@@ -63,6 +63,16 @@ export default function Landing({ go }) {
         <a className="btn btn-line w-full mt-3 text-[14px]" href={smsHref(TRAINER.phone, TEXT_JEAN)}>
           Or just text Jean
         </a>
+        {SOCIALS.length > 0 && (
+          <div className="mt-6">
+            <div className="eyebrow mb-2">Watch Jean work</div>
+            <div className="flex flex-wrap gap-2">
+              {SOCIALS.map(([name, url]) => (
+                <a key={name} href={url} target="_blank" rel="noreferrer" className="chip">{name}</a>
+              ))}
+            </div>
+          </div>
+        )}
       </Section>
 
       {/* tape */}

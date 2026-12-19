@@ -376,13 +376,12 @@ export const WEEK_THEMES = {
   Sunday: 'Reset / planning',
 }
 
-// Social handles are not set yet. Leave `url` empty so the UI renders an
-// editable placeholder instead of pointing at a fake/irrelevant profile.
-// Drop in Jean's real handles + URLs when they're provided.
-export const TIKTOK = { handle: '@add_jeans_tiktok', url: '' }
+// Jean's public profiles. Anything left with an empty `url` is hidden from
+// the public page instead of rendering as a dead link.
+export const TIKTOK = { handle: '@jeanonsite', url: 'https://www.tiktok.com/@jeanonsite' }
 export const SOCIAL_LINKS = {
-  tiktok: { label: "Add Jean's TikTok", url: '' },
-  instagram: { label: "Add Jean's Instagram", url: '' },
-  facebook: { label: "Add Jean's Facebook", url: '' },
-  youtube: { label: 'YouTube Shorts (optional)', url: '' },
+  tiktok: { label: 'TikTok', url: 'https://www.tiktok.com/@jeanonsite' },
+  instagram: { label: 'Instagram', url: 'https://www.instagram.com/jeanonsite' },
+  facebook: { label: 'Facebook', url: 'https://www.facebook.com/jeanonsite' },
+  youtube: { label: 'YouTube', url: 'https://www.youtube.com/@jeanonsite' },
 }

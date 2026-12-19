@@ -76,12 +76,14 @@ Saved under the `genfit_onsite_v2` localStorage key. Older saved data and JSON b
 upgraded in place by `migrate()` in `src/lib/store.js`; saved values always win over seed
 defaults.
 
-## Public details still to fill in
+## Public details
 
-Edit `src/data/seed.js`. Unset links are hidden from the public page rather than shown
-as placeholders.
+Set in `src/data/seed.js`. Social links (`SOCIAL_LINKS`, `TIKTOK`) point at the
+`@jeanonsite` profiles; a link with an empty `url` is hidden from the public page rather
+than shown as a placeholder.
+
+Still to fill in:
 - `TRAINER.email`
-- `SOCIAL_LINKS` (TikTok, Instagram, Facebook; YouTube Shorts optional) and `TIKTOK`
 
 ## Themes
 
