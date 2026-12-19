@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------
 // Jean Mode — the personality layer.
-// One toggle in Settings flips interface copy from neutral to Jean's
-// direct, no-BS voice. Same keys both ways, so a component just reads
-// voice(jeanMode).someKey and never branches on its own.
+// Jean's voice is the default. The toggle in Settings swaps to the
+// neutral "HR-approved" copy. Same keys both ways, so a component
+// reads voice(jeanMode).someKey and never branches on its own.
 // Jean is intense, funny, sharp, practical, and human — not crude,
 // not corporate, not a wellness influencer.
 // ---------------------------------------------------------------
@@ -17,6 +17,18 @@ const GENERIC = {
   noSessions: 'No sessions today. Block out a build day.',
   sessionLogged: 'Session logged. Credit used.',
   sessionLoggedDraft: 'Session logged. Draft saved to Social Studio.',
+  nextUp: 'Next session',
+  restOfDay: 'Later today',
+  queue: 'Needs attention',
+  queueEmpty: 'Nothing needs attention right now.',
+  tools: 'Tools',
+  scoreboard: 'At a glance',
+  people: 'Clients',
+  peopleSub: 'Roster',
+  statSessions: 'Sessions today',
+  statPeople: 'Active clients',
+  sessionDone: 'Session complete',
+  sessionDoneSub: 'Logged and saved.',
 }
 
 const JEAN = {
@@ -29,10 +41,68 @@ const JEAN = {
   noSessions: 'Nobody booked. Build a day worth showing up for.',
   sessionLogged: 'Handled. Log the win.',
   sessionLoggedDraft: 'Handled. Draft saved to Social Studio.',
+  nextUp: 'Next up',
+  restOfDay: 'Then these people',
+  queue: 'Handle it',
+  queueEmpty: 'Nobody owes you. Nobody’s hiding. Suspicious. Enjoy it.',
+  tools: 'Jean’s bag',
+  scoreboard: 'The scoreboard',
+  people: 'Your people',
+  peopleSub: 'The roster',
+  statSessions: 'To move today',
+  statPeople: 'On the roster',
+  sessionDone: 'Handled.',
+  sessionDoneSub: 'Log the win. Then go text them about it.',
 }
 
 export function voice(jeanMode) {
   return jeanMode ? JEAN : GENERIC
+}
+
+// ---- greeting + the one-liner about what kind of day it is ----
+export function greeting(now = new Date()) {
+  const h = now.getHours()
+  if (h < 5) return 'Up late, Jean.'
+  if (h < 12) return 'Morning, Jean.'
+  if (h < 17) return 'Afternoon, Jean.'
+  return 'Evening, Jean.'
+}
+
+const DAY_LINES = [
+  'Sunday. Prep now or pay for it Monday.',
+  'Monday. Everyone’s a brand new person until Wednesday.',
+  'Tuesday. The week’s actual first day.',
+  'Wednesday. This is where people start negotiating.',
+  'Thursday. Almost-Friday is not a rest day.',
+  'Friday. Finish like you meant it.',
+  'Saturday. Bonus points for anyone who shows.',
+]
+export function dayLine(now = new Date(), jeanMode = true) {
+  if (!jeanMode) return now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+  return DAY_LINES[now.getDay()]
+}
+
+// ---- things Jean says mid-set. Tap for another. ----
+export const HYPE_LINES = [
+  'Chest up. You’re not folding laundry.',
+  'Slow is smooth. Smooth is strong.',
+  'That face means it’s working.',
+  'Two more. I’ll count, you breathe.',
+  'Don’t negotiate with the rep. Do the rep.',
+  'Form first. Ego can wait in the car.',
+  'You’ve carried heavier groceries than this.',
+  'Breathe. This is not a hostage situation.',
+  'Rest is part of the set. Scrolling isn’t.',
+  'Shaking is just your muscles clapping.',
+  'Good. Now do it like someone’s filming.',
+  'Strong is allowed to be inconvenient.',
+  'You’re not tired, you’re mid-plot.',
+  'That one counted. So will the next one.',
+]
+export function pickHype(prev) {
+  let next = prev
+  while (next === prev) next = HYPE_LINES[Math.floor(Math.random() * HYPE_LINES.length)]
+  return next
 }
 
 // Jean's Rules — the dashboard card. Order matters.
@@ -64,3 +134,5 @@ export const FLOURISHES = {
   inconvenient: 'Strong is allowed to be inconvenient.',
   fitTheLife: 'Make the session fit the life, not the fantasy.',
 }
+
+export const first = (client) => (client?.name || 'there').split(' ')[0]

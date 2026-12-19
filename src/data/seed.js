@@ -262,7 +262,7 @@ export function seed() {
     contentNotes: consentByClient[c.id]?.contentNotes || '',
   }))
   return {
-    version: 8,
+    version: 9,
     clients: clientsWithConsent,
     sessions, programs: programTemplates, exercises, checkins,
     invoices, packages, locations, waivers, messages, progressEntries,
@@ -271,8 +271,9 @@ export function seed() {
     calendar: {}, // weekday -> [ideaId]
     // personality layer
     reminders, personalDates,
+    handled: {}, // queue item id -> the day it was dealt with
     completedSessions: [], editedPrograms: {}, intakeSubmissions: [],
-    settings: { theme: 'volt', jeanMode: false },
+    settings: { theme: 'volt', jeanMode: true },
   }
 }
 

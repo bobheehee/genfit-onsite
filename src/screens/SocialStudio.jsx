@@ -43,7 +43,7 @@ function ProfileTab({ state, go, toast }) {
       <div>
         <div className="eyebrow mb-2">Watch Jean work · mock feed</div>
         <div className="flex gap-3 overflow-x-auto no-bar pb-2">
-          {clips.map((t, i) => <VideoCard key={t} title={t} views={`${(i + 3) * 1.4}k`} tag={`0${i + 1}`} />)}
+          {clips.map((t, i) => <VideoCard key={t} title={t} views={`${((i + 3) * 1.4).toFixed(1)}k`} tag={`0${i + 1}`} />)}
         </div>
       </div>
       <div className="card p-4">
@@ -112,7 +112,7 @@ function IdeasTab({ state, update, toast, go }) {
             <div key={idea.id} className="card p-4">
               <span className="eyebrow" style={{ color: 'var(--accent)' }}>{idea.tone}</span>
               <h3 className="display text-[16px] mt-1 leading-tight">{idea.title}</h3>
-              <p className="text-[13px] mt-1" style={{ color: 'var(--ink-dim)' }}>Hook: {idea.hook}</p>
+              {idea.hook && idea.hook !== idea.title && <p className="text-[13px] mt-1" style={{ color: 'var(--ink-dim)' }}>Hook: {idea.hook}</p>}
               <button className="btn btn-ghost w-full mt-3 text-[12px]" onClick={() => save(idea)}>+ Save to library</button>
             </div>
           ))}

@@ -1,7 +1,8 @@
 import React from 'react'
-import { Header } from '../components/ui.jsx'
-import { SAFETY_LINE } from '../data/seed.js'
+import { Header, Sticker } from '../components/ui.jsx'
+import { SAFETY_LINE, TRAINER } from '../data/seed.js'
 import { uid } from '../lib/store.js'
+import { smsHref } from '../lib/nudge.js'
 
 const STEPS = [
   'Basic info', 'Goals', 'Training history', 'Readiness screening',
@@ -28,10 +29,16 @@ const READINESS = [
   'Doctor said avoid exercise',
 ]
 
-export default function Intake({ update, go }) {
+// Two ways in. From the public page (mode: 'public') the applicant is on
+// their own phone, so the finished application is handed to their texting
+// app, addressed to Jean. From inside the app, Jean is filling it in with
+// someone, so it becomes a client on her roster.
+export default function Intake({ update, go, params, toast }) {
+  const isPublic = params?.mode === 'public'
   const [step, setStep] = React.useState(0)
+  const [sent, setSent] = React.useState(false)
   const [f, setF] = React.useState({
-    name: '', email: '', age: '', goal: '', goalDetail: '',
+    name: '', email: '', phone: '', age: '', goal: '', goalDetail: '',
     history: 'beginner', equipment: ['none'], space: 'living room',
     injuries: '', readiness: [], days: [],
     social: [], noShare: true, consent: false,
@@ -61,11 +68,36 @@ export default function Intake({ update, go }) {
   }
 
   const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1))
-  const back = () => (step === 0 ? go('landing') : setStep((s) => s - 1))
+  const back = () => (step === 0 ? go(isPublic ? 'landing' : 'people') : setStep((s) => s - 1))
 
   const flagged = f.readiness.length > 0
 
+  // plain text on purpose: it has to survive being a text message
+  function applicationText() {
+    return [
+      'Hi Jean! I would like to train with you.',
+      '',
+      `Name: ${f.name || '-'}${f.age ? ` (${f.age})` : ''}`,
+      ...(f.phone ? [`Phone: ${f.phone}`] : []),
+      ...(f.email ? [`Email: ${f.email}`] : []),
+      `Goal: ${f.goal || 'General fitness'}${f.goalDetail ? ` - ${f.goalDetail}` : ''}`,
+      `History: ${f.history}`,
+      `Space: ${f.space}`,
+      `Equipment: ${f.equipment.join(', ')}`,
+      `Days: ${f.days.length ? f.days.join(', ') : 'flexible'}`,
+      `Injuries: ${f.injuries || 'none noted'}`,
+      `Readiness flags: ${f.readiness.length ? f.readiness.join('; ') : 'none'}`,
+      `Sharing: ${f.noShare ? 'no sharing' : socialLevel()}`,
+      'Waiver: acknowledged',
+    ].join('\n')
+  }
+
   function submit() {
+    if (isPublic) {
+      setSent(true)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
     const newClient = {
       id: uid('cl'),
       name: f.name || 'New Client',
@@ -80,7 +112,7 @@ export default function Intake({ update, go }) {
       lastNotes: 'New intake — first session not run yet.',
       nextFocus: 'Assessment + movement screen.', programId: 'tpl_reset',
       started: new Date().toISOString().slice(0, 10),
-      age: +f.age || null, birthday: null,
+      age: +f.age || null, birthday: null, phone: f.phone.trim(),
       consent: socialLevel(),
       contentNotes: f.noShare ? 'No social sharing (set at intake).' : `Intake consent: ${f.social.join(', ')}.`,
     }
@@ -94,6 +126,32 @@ export default function Intake({ update, go }) {
       intakeSubmissions: [{ id: uid('intake'), at: new Date().toISOString(), name: newClient.name }, ...(s.intakeSubmissions || [])],
     }))
     go('client', { id: newClient.id })
+  }
+
+  if (sent) {
+    const text = applicationText()
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(text); toast?.('Copied. Paste it into a text to Jean.') } catch { toast?.('Could not copy. Select the text instead.') }
+    }
+    return (
+      <div className="px-5 pt-10 pb-10">
+        <Sticker className="wiggle">Almost there</Sticker>
+        <h1 className="display mt-5" style={{ fontSize: 56, lineHeight: 0.88 }}>
+          Now send it<br /><span style={{ color: 'var(--accent)' }}>to Jean.</span>
+        </h1>
+        <p className="text-[15px] mt-4 leading-relaxed" style={{ color: 'var(--ink-dim)' }}>
+          This site doesn’t collect your answers anywhere. They go straight from your phone to hers, as a text, when you hit send.
+        </p>
+        <a className="btn btn-primary w-full mt-6 text-[16px] py-[18px]" href={smsHref(TRAINER.phone, text)}>Text my application to Jean</a>
+        <button className="btn btn-line w-full mt-3" onClick={copy}>Copy it instead</button>
+        <div className="card p-4 mt-6">
+          <div className="eyebrow mb-2">What she’ll get</div>
+          <pre className="text-[12px] whitespace-pre-wrap leading-relaxed" style={{ color: 'var(--ink-dim)', fontFamily: 'inherit' }}>{text}</pre>
+        </div>
+        <p className="scribble text-center mt-6">The hard part was deciding. That’s done.</p>
+        <button className="eyebrow block mx-auto mt-6" style={{ color: 'var(--accent)' }} onClick={() => go('landing')}>‹ Back to the start</button>
+      </div>
+    )
   }
 
   return (
@@ -111,6 +169,7 @@ export default function Intake({ update, go }) {
         {step === 0 && (
           <>
             <Field label="Full name"><input className="input" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Your name" /></Field>
+            <Field label="Phone"><input className="input" type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="So Jean can text you back" /></Field>
             <Field label="Email"><input className="input" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="you@email.com" /></Field>
             <Field label="Age"><input className="input" inputMode="numeric" value={f.age} onChange={(e) => set('age', e.target.value)} placeholder="35" /></Field>
           </>
@@ -118,7 +177,7 @@ export default function Intake({ update, go }) {
 
         {step === 1 && (
           <>
-            <Field label="Primary goal">
+            <Field group label="Primary goal">
               <div className="grid grid-cols-2 gap-2">
                 {['Fat loss', 'Build strength', 'Move better', 'Athletic performance', 'General health', 'Comeback'].map((g) => (
                   <button key={g} className="chip py-3" data-on={f.goal === g} onClick={() => set('goal', g)}>{g}</button>
@@ -130,7 +189,7 @@ export default function Intake({ update, go }) {
         )}
 
         {step === 2 && (
-          <Field label="Training history">
+          <Field group label="Training history">
             <div className="space-y-2">
               {[['beginner', 'New / returning after a long break'], ['some', 'Trained on and off'], ['consistent', 'Consistent for 1+ year']].map(([v, l]) => (
                 <button key={v} className="card w-full p-4 text-left" style={f.history === v ? { borderColor: 'var(--accent)' } : {}} onClick={() => set('history', v)}>
@@ -178,12 +237,12 @@ export default function Intake({ update, go }) {
 
         {step === 5 && (
           <>
-            <Field label="Where will you train?">
+            <Field group label="Where will you train?">
               <div className="flex flex-wrap gap-2">
                 {SPACES.map((s) => <button key={s} className="chip py-2.5" data-on={f.space === s} onClick={() => set('space', s)}>{s}</button>)}
               </div>
             </Field>
-            <Field label="Equipment you have">
+            <Field group label="Equipment you have">
               <div className="flex flex-wrap gap-2">
                 {EQUIP.map((e) => <button key={e} className="chip py-2.5" data-on={f.equipment.includes(e)} onClick={() => toggle('equipment', e)}>{e}</button>)}
               </div>
@@ -192,7 +251,7 @@ export default function Intake({ update, go }) {
         )}
 
         {step === 6 && (
-          <Field label="Preferred training days">
+          <Field group label="Preferred training days">
             <div className="grid grid-cols-4 gap-2">
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
                 <button key={d} className="chip py-3 justify-center text-center" data-on={f.days.includes(d)} onClick={() => toggle('days', d)}>{d}</button>
@@ -284,7 +343,7 @@ export default function Intake({ update, go }) {
         ) : (
           <button className="btn btn-primary w-full" onClick={submit} disabled={!f.consent}
             style={!f.consent ? { opacity: 0.4 } : {}}>
-            Submit application
+            {isPublic ? 'Finish →' : 'Add to roster'}
           </button>
         )}
       </div>
@@ -292,7 +351,10 @@ export default function Intake({ update, go }) {
   )
 }
 
-function Field({ label, children }) {
+// A <label> may only wrap one control. Sets of buttons are a group instead:
+// wrapped in a label, a tap between chips would press the first one.
+function Field({ label, group, children }) {
+  if (group) return <div className="field" role="group" aria-label={label}><span>{label}</span>{children}</div>
   return <label className="field"><span>{label}</span>{children}</label>
 }
 function Summary({ label, v, danger }) {

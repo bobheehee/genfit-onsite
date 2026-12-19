@@ -14,12 +14,40 @@ function readRaw() {
   return null
 }
 
+// Bring saved data (or an imported backup) up to the current shape without
+// throwing any of it away. Saved values always win over seed defaults.
+export function migrate(parsed) {
+  const base = seed()
+  const from = parsed?.version || 0
+  const s = { ...base, ...parsed }
+
+  if (from < 9) {
+    // Jean's voice became the default. Flip it on once; the toggle still works.
+    s.settings = { ...(parsed.settings || {}), jeanMode: true }
+    // The demo clients gained a read, real-world notes and a milestone.
+    // Fill those in where a saved copy predates them; never overwrite.
+    const seeded = Object.fromEntries(base.clients.map((c) => [c.id, c]))
+    s.clients = (parsed.clients || base.clients).map((c) => {
+      const d = seeded[c.id]
+      if (!d) return c
+      return { ...c, clientRead: c.clientRead ?? d.clientRead, realWorld: c.realWorld ?? d.realWorld, milestone: c.milestone ?? d.milestone }
+    })
+    // Content ideas added to the seed since.
+    const have = new Set((parsed.contentIdeas || []).map((i) => i.id))
+    s.contentIdeas = [...(parsed.contentIdeas || []), ...base.contentIdeas.filter((i) => !have.has(i.id))]
+  }
+
+  s.settings = { ...base.settings, ...(s.settings || {}) }
+  s.handled = s.handled || {}
+  s.version = base.version
+  return s
+}
+
 export function loadState() {
   try {
     const raw = readRaw()
     if (!raw) return seed()
-    const parsed = JSON.parse(raw)
-    return { ...seed(), ...parsed } // merge so new presets always present
+    return migrate(JSON.parse(raw))
   } catch {
     return seed()
   }
@@ -45,7 +73,7 @@ export function useStore() {
   }, [])
 
   const reset = useCallback(() => {
-    localStorage.removeItem(KEY)
+    for (const k of [KEY, ...LEGACY_KEYS]) localStorage.removeItem(k)
     setState(seed())
   }, [])
 
